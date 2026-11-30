@@ -15,6 +15,7 @@ import {GoogleCalendarModule} from './google-calendar/module.js';
 import {GoogleTasksModule} from './google-tasks/module.js';
 import {MeteoSwissModule} from './meteoswiss/module.js';
 import {OpenMeteoModule} from './openmeteo/module.js';
+import {ShellyModule} from './shelly/module.js';
 import {SongModule} from './firebase/song.js';
 
 // Comma is allowed to specify multiple classes.
@@ -34,6 +35,7 @@ export const MODULES: ModuleConstructor[] = [
   GoogleTasksModule,
   MeteoSwissModule,
   OpenMeteoModule,
+  ShellyModule,
   SongModule,
 ];
 
