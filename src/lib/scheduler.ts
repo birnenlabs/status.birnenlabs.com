@@ -1,11 +1,13 @@
 // Some time in year 2096
 export const EPOCH_FUTURE = 4000000000;
 
-// Base value for exponential backoff.
-const RETRY_DELAY_BASE_SEC = 5;
-
 // Maximum value of retry delay
 const RETRY_DELAY_MAX_SEC = 900;
+
+function getInitialRetryDelaySec(): number {
+  // 5s +/- 2s (uniformly 3, 4, 5, 6 or 7 seconds)
+  return 3 + Math.floor(Math.random() * 5);
+}
 
 /**
  * Base event class
@@ -63,7 +65,7 @@ class ScheduledEvent extends BaseEvent {
   constructor(id: string, fn: () => any, nextRunEpochSec: number) {
     super(id, fn);
     this.#nextRunEpochSec = nextRunEpochSec;
-    this.#retryDelaySec = RETRY_DELAY_BASE_SEC;
+    this.#retryDelaySec = getInitialRetryDelaySec();
     this.#rescheduleCount = 0;
   }
 
@@ -95,8 +97,7 @@ class ScheduledEvent extends BaseEvent {
       this.setNextRunEpochSec(retryRunEpochSec);
     }
 
-    // Using 1.659 as multiplier because it produces nice numbers: 5, 8, 13, 22, 36, 60, 100...
-    this.#retryDelaySec = Math.min(Math.round(this.#retryDelaySec * 1.659), RETRY_DELAY_MAX_SEC);
+    this.#retryDelaySec = Math.min(this.#retryDelaySec * 2, RETRY_DELAY_MAX_SEC);
     this.#rescheduleCount++;
 
     console.log(
@@ -116,7 +117,7 @@ class ScheduledEvent extends BaseEvent {
       super
         .tick()
         // Reset retry timer on success
-        .then(() => (this.#retryDelaySec = RETRY_DELAY_BASE_SEC))
+        .then(() => (this.#retryDelaySec = getInitialRetryDelaySec()))
         // Reset reschedule count on success
         .then(() => (this.#rescheduleCount = 0))
         // Always set next run (RepeatableEvent will overwrite it in its finally clause)
